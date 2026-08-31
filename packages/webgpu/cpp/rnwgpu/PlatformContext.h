@@ -40,6 +40,8 @@ enum class VideoPixelFormat {
 //
 //   - handle is an IOSurfaceRef on Apple platforms
 //   - handle is an AHardwareBuffer* on Android
+//   - unused on Windows: WindowsPlatformContext doesn't implement any of the
+//     video methods below yet
 //
 // The deleter is responsible for releasing the underlying backing object
 // (CVPixelBuffer / AHardwareBuffer) and must be called exactly once. The

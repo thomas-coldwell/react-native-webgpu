@@ -55,3 +55,74 @@ Steps to bump to a new Dawn version (new Skia milestone `m<N>`):
 6. **Update the compatibility table** in `apps/docs/content/docs/integrations/react-native-skia.mdx` with the new milestone row, so users can pair react-native-webgpu and `@shopify/react-native-skia` versions.
 
 7. **Verify and commit.** Build and run the example app, then commit the submodule bump together with the updated `package.json`.
+
+## Windows support (work in progress)
+
+react-native-windows support follows the same shape as iOS/macOS/Android:
+Dawn already builds for Win32 (D3D12 backend) and the platform-specific
+surface is behind the same `PlatformContext` interface Apple/Android
+implement (`cpp/rnwgpu/PlatformContext.h`), so none of `cpp/rnwgpu/**` needed
+to change.
+
+Done and CI-verified:
+
+- **Dawn's Windows build.** `windows` job in `.github/workflows/build-dawn.yml`
+  builds `webgpu_dawn.lib` for x64 and arm64 (D3D12 backend) and publishes it
+  as `dawn-windows-<tag>.tar.gz` on the same `dawn-chrome-m<N>` release as the
+  Android/Apple assets. `yarn install-dawn` fetches it into `libs/windows/`
+  automatically, but treats it as optional (a release published before this
+  landed won't have the asset, and that shouldn't break iOS/Android installs).
+  The local `yarn build-dawn` path also has a Windows branch (see `windows` in
+  `scripts/build/dawn.ts`), but — unlike the existing macOS-hosted
+  android+apple build — it's only exercised when that script itself runs on a
+  Windows host with an MSVC dev shell active, and hasn't been.
+
+Scaffolded but **not yet built or run against a real react-native-windows
+project** (there's no Windows/MSVC toolchain available in the environment
+this was written in, so none of it has compiled):
+
+- `windows/WindowsPlatformContext.h/.cpp` — implements `PlatformContext`.
+  `makeSurface` and image decoding (via WIC) should be algorithmically
+  solid; every video method throws "not yet implemented" (same precedent
+  `AndroidPlatformContext` sets for its own unfinished video path), as does
+  the blob-backed `createImageBitmap` overload — it needs react-native-windows'
+  Blob module equivalent, which isn't wired up yet.
+- `windows/WebGPUModule.h/.cpp` — the TurboModule that constructs
+  `RNWebGPUManager`, mirroring `apple/WebGPUModule.mm`. The exact API for
+  pulling a `CallInvoker`/registering a raw JSI TurboModule (as opposed to a
+  `REACT_MODULE`-reflection one) varies across RNW releases; the riskiest
+  spot is flagged inline.
+- `windows/WebGPUView.h/.cpp` — the Fabric ComponentView, mirroring
+  `apple/WebGPUView.mm` + `apple/MetalView.mm`. RNW's New Architecture
+  renders through a retained Composition (Visual-tree) API rather than one
+  native view per component, which has no exact analog of "a view with a
+  CAMetalLayer" — this takes the pragmatic route of an owned child HWND fed
+  to Dawn via `wgpu::SurfaceSourceWindowsHWND`, positioned to track layout.
+  That doesn't compose with RN transforms/opacity/clipping the way a true
+  `ICompositionSurface`-backed swapchain would; that upgrade is follow-up
+  work once this compiles. **`@shopify/react-native-skia`'s Windows backend
+  is the best reference** for both this and the TurboModule wiring above —
+  Dawn is already pinned to Skia's own Graphite milestones (see "Upgrading
+  Dawn" above), and Skia solves the same "own a Composition ComponentView,
+  get GPU content into it" problem.
+- `windows/ReactPackageProvider.h/.cpp` — ties the module and view together
+  for an app's package provider list. Same caveats as `WebGPUView` for the
+  view-component registration API.
+- Autolinking metadata (`react-native.config.js`, `package.json`'s
+  `windows`-related fields) is in place, but points at a
+  `windows/ReactNativeWebGpu.vcxproj` / `.sln` that doesn't exist yet.
+  Generating a correct MSBuild project isn't something to hand-write; run
+  `npx react-native-windows-init` (or the VS "React Native Windows" project
+  template) against a real checkout to produce it, then wire it to build the
+  `windows/*.cpp` files above plus the shared `cpp/rnwgpu/**` sources (the
+  same source list `android/CMakeLists.txt` uses is the reference for which
+  files are needed).
+
+Next steps for whoever picks this up, roughly in order: get Dawn's Windows
+D3D12 backend building and confirm the CI job actually produces a usable
+`.lib` end to end; generate the real `windows/` MSBuild project against a
+scratch RNW app and get `WindowsPlatformContext`/`WebGPUModule` compiling;
+then prototype the Composition surface (starting from the child-HWND
+approach here, or going straight for the compositor-surface approach if
+Skia's backend makes that tractable) before wiring it into the ComponentView
+for real.
