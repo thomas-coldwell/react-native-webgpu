@@ -156,6 +156,11 @@
       "componentProvider": {
         "WebGPUView": "WebGPUView"
       }
+    },
+    "windows": {
+      "generators": ["modulesWindows", "componentsWindows"],
+      "namespace": "winrt::ReactNativeWebGpu::Codegen",
+      "outputDirectory": "windows/ReactNativeWebGpu/codegen"
     }
   }
 }

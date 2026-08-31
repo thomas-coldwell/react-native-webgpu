@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{99349809-55BA-4b9d-BF79-8FDBB0286EB3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shared Core">
+      <UniqueIdentifier>{2B1F0E2B-5E0B-4C4E-9C1E-6B6E5B7C1A10}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="targetver.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="resource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="pch.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="WindowsPlatformContext.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="WebGPUModule.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="WebGPUView.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ReactPackageProvider.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="pch.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="WindowsPlatformContext.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="WebGPUModule.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="WebGPUView.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ReactPackageProvider.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPU.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPUAdapter.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPUSupportedLimits.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPUShaderModule.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPUDeviceLostInfo.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPUDevice.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPUBuffer.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPUQueue.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPUCommandEncoder.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPUQuerySet.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPUTexture.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPUSharedFence.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPUSharedTextureMemory.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPUExternalTexture.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPURenderBundleEncoder.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPURenderPassEncoder.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPURenderPipeline.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPUBindGroup.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPUComputePassEncoder.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPUComputePipeline.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\api\GPUCanvasContext.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\RNWebGPUManager.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\jsi\Promise.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\jsi\RuntimeLifecycleMonitor.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\jsi\RuntimeAwareCache.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\async\RuntimeContext.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\cpp\rnwgpu\async\AsyncTaskHandle.cpp">
+      <Filter>Shared Core</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Midl Include="ReactPackageProvider.idl">
+      <Filter>Source Files</Filter>
+    </Midl>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="ReactNativeWebGpu.rc">
+      <Filter>Source Files</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+</Project>

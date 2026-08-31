@@ -3,15 +3,12 @@
 // Android). iOS/Android don't need this file — their config lives in the
 // podspec / gradle files themselves and RN's autolinking finds them there.
 //
-// STATUS: windows/ContextManagerPackage.vcxproj below does not exist yet.
-// The C++/WinRT sources it needs to build (ReactPackageProvider,
-// WebGPUModule, WebGPUView — see windows/*.h/.cpp) are written, but the
-// MSBuild project/solution files that compile and register them with an app
-// are not: generating those needs `npx react-native-windows-init` (or the
-// equivalent VS "React Native Windows" project template) run against a real
-// react-native-windows checkout, which isn't something that can be produced
-// correctly by hand. Once that project exists, point projectFile below at
-// its real relative path — the rest of this config should already be right.
+// STATUS: windows/ReactNativeWebGpu/ReactNativeWebGpu.vcxproj now exists,
+// structurally adapted from a real react-native-windows library project
+// (microsoft/react-native-windows' packages/sample-custom-component), but
+// it has never actually been opened or built in Visual Studio — there's no
+// Windows/MSVC toolchain available in the environment this was written in.
+// See the Windows section of ../CONTRIBUTING.md for exact status.
 module.exports = {
   dependency: {
     platforms: {
