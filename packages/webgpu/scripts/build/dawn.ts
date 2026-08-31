@@ -63,6 +63,22 @@ const apple = {
   },
 };
 
+// Must be run from an MSVC developer shell (e.g. "x64 Native Tools Command
+// Prompt for VS", with Git Bash/WSL on PATH for the POSIX utilities this
+// script shells out to) so cl.exe/ninja are resolvable. Unlike android/apple,
+// this path hasn't been exercised on a real Windows host yet — the windows
+// job in .github/workflows/build-dawn.yml is the verified build path.
+const windows = {
+  platforms: ["x64", "arm64"] as Platform[],
+  args: {
+    DAWN_BUILD_MONOLITHIC_LIBRARY: "STATIC",
+    DAWN_ENABLE_D3D12: "ON",
+    DAWN_ENABLE_D3D11: "OFF",
+    DAWN_ENABLE_VULKAN: "OFF",
+    ...commonArgs,
+  },
+};
+
 // TODO: should be:
 // cmake --install ${{ output_dir }} --prefix dawn-headers
 // and the associated postProcess from install-dawn
@@ -122,6 +138,22 @@ export const copyHeaders = () => {
     }
   }
 
+  // Build Windows. Unlike the android/apple steps above, this only works
+  // when the script itself is invoked on a Windows host (from the matching
+  // "x64" / "x64_arm64" Native Tools Command Prompt, so cl.exe resolves for
+  // the Ninja generator and picks up the right target arch — there's no
+  // arch flag to pass here). Guarded so this script keeps working unchanged
+  // for the existing macOS-hosted android+apple build. The verified build
+  // path for Windows is the "windows" job in
+  // .github/workflows/build-dawn.yml; this local path is unverified.
+  if (process.platform === "win32") {
+    for (const platform of windows.platforms) {
+      console.log(`Build Windows: ${platform}`);
+      await build(`windows_${platform}`, windows.args, `🪟 ${platform}`);
+      copyLib("windows", platform);
+    }
+  }
+
   $(`mkdir -p ${projectRoot}/libs/apple/iphonesimulator`);
   libs.forEach((lib) => {
     console.log(`📱 Building fat binary for iphone simulator: ${lib}`);
@@ -157,5 +189,5 @@ export const copyHeaders = () => {
 
   copyHeaders();
   chdir(projectRoot);
-  checkBuildArtifacts();
+  checkBuildArtifacts({ windows: process.platform === "win32" });
 })();

@@ -97,8 +97,15 @@ mkdirSync(libsDir, { recursive: true });
 // Define the cpp directory
 const cppDir = join(__dirname, "..", "cpp");
 
+interface DawnAsset {
+  name: string;
+  extractTo: string;
+  optional?: boolean;
+  postProcess?: () => void;
+}
+
 // Define the assets to download
-const assets = [
+const assets: DawnAsset[] = [
   {
     name: `dawn-android-${releaseTag}.tar.gz`,
     extractTo: libsDir,
@@ -127,6 +134,21 @@ const assets = [
         }
         // Move the xcframework to the correct location
         execSync(`mv "${extractedPath}" "${targetPath}"`);
+      }
+    },
+  },
+  {
+    name: `dawn-windows-${releaseTag}.tar.gz`,
+    extractTo: libsDir,
+    // Windows support is new and not every published Dawn release has this
+    // asset yet; don't fail the whole install for iOS/Android users over it.
+    optional: true,
+    postProcess: () => {
+      // Rename dawn-windows to windows for compatibility
+      const oldPath = join(libsDir, "dawn-windows");
+      const newPath = join(libsDir, "windows");
+      if (existsSync(oldPath)) {
+        execSync(`mv "${oldPath}" "${newPath}"`);
       }
     },
   },
@@ -167,6 +189,7 @@ log.subheader("Downloading Assets");
 const assetNames: { [key: string]: string } = {
   [`dawn-android-${releaseTag}.tar.gz`]: "Android Libraries",
   [`dawn-apple-${releaseTag}.xcframework.tar.gz`]: "Apple Framework",
+  [`dawn-windows-${releaseTag}.tar.gz`]: "Windows Libraries",
   [`dawn-headers-${releaseTag}.tar.gz`]: "C++ Headers",
 };
 
@@ -183,7 +206,9 @@ for (const [index, asset] of assets.entries()) {
     process.stdout.write(
       `   ${colors.dim}${symbols.download} Downloading...${colors.reset}`,
     );
-    execSync(`curl -L -o "${tarPath}" "${assetUrl}" 2>&1`, { stdio: "pipe" });
+    execSync(`curl -fL -o "${tarPath}" "${assetUrl}" 2>&1`, {
+      stdio: "pipe",
+    });
     process.stdout.write("\r\x1b[K"); // Clear the line
 
     // Extract the tar file
@@ -206,6 +231,11 @@ for (const [index, asset] of assets.entries()) {
     log.success(`${displayName} installed`);
   } catch (error) {
     console.log(""); // New line after progress
+    rmSync(tarPath, { force: true });
+    if (asset.optional) {
+      log.warning(`${displayName} not available for this release, skipping`);
+      continue;
+    }
     log.error(`Failed to process ${displayName}`);
     console.error(error);
     process.exit(1);

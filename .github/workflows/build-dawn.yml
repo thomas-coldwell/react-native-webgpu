@@ -200,6 +200,61 @@ jobs:
           name: build-${{ matrix.platform }}-${{ matrix.arch }}
           path: ${{ matrix.output_dir }}/${{ matrix.library_path }}
 
+  desktop-windows:
+    needs: prepare-release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            msvc_arch: amd64
+            output_dir: externals/dawn/out/windows_x64
+            library_path: src/dawn/native/webgpu_dawn.lib
+          - arch: arm64
+            msvc_arch: amd64_arm64
+            output_dir: externals/dawn/out/windows_arm64
+            library_path: src/dawn/native/webgpu_dawn.lib
+
+    name: Build-windows-${{ matrix.arch }}
+    runs-on: windows-latest
+    steps:
+      - name: Checkout main repository
+        uses: actions/checkout@v6.0.2
+        with:
+          submodules: true
+
+      - name: Setup MSVC (${{ matrix.msvc_arch }})
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.msvc_arch }}
+
+      - name: Setup Ninja
+        uses: seanmiddleditch/gha-setup-ninja@master
+
+      - name: Build windows ${{ matrix.arch }}
+        # Dawn's Windows build targets the D3D12 backend; Vulkan is left off
+        # here since it needs the LunarG SDK on the runner, which we don't
+        # provision yet.
+        run: |
+          cmake -S externals/dawn -B ${{ matrix.output_dir }} -G Ninja `
+            -C externals/dawn/.github/workflows/dawn-ci.cmake `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DBUILD_SHARED_LIBS=OFF `
+            -DDAWN_BUILD_MONOLITHIC_LIBRARY=STATIC `
+            -DDAWN_BUILD_PROTOBUF=OFF `
+            -DDAWN_ENABLE_D3D12=ON `
+            -DDAWN_ENABLE_D3D11=OFF `
+            -DDAWN_ENABLE_VULKAN=OFF `
+            -DDAWN_ENABLE_OPENGLES=OFF `
+            -DDAWN_ENABLE_DESKTOP_GL=OFF
+          ninja -C ${{ matrix.output_dir }}
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-windows-${{ matrix.arch }}
+          path: ${{ matrix.output_dir }}/${{ matrix.library_path }}
+
   package-mobile:
     name: Package Mobile Artifacts
     runs-on: macos-latest
@@ -269,4 +324,42 @@ jobs:
             dawn-android-${{ needs.prepare-release.outputs.tag_name }}.tar.gz
             dawn-apple-${{ needs.prepare-release.outputs.tag_name }}.xcframework.tar.gz
             dawn-headers-${{ needs.prepare-release.outputs.tag_name }}.tar.gz
+          prerelease: true
+
+  package-windows:
+    name: Package Windows Artifacts
+    runs-on: windows-latest
+    needs: [prepare-release, desktop-windows]
+    steps:
+      - name: Checkout main repository
+        uses: actions/checkout@v6.0.2
+
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: build-windows-*
+          path: artifacts
+
+      - name: Package Windows libraries
+        run: |
+          New-Item -ItemType Directory -Force -Path dawn-windows/x64
+          New-Item -ItemType Directory -Force -Path dawn-windows/arm64
+          Copy-Item artifacts/build-windows-x64/webgpu_dawn.lib dawn-windows/x64/
+          Copy-Item artifacts/build-windows-arm64/webgpu_dawn.lib dawn-windows/arm64/
+
+      - name: Create archive
+        # Windows Server runners ship bsdtar as tar.exe; use .tar.gz (not
+        # .zip) so install-dawn.ts can extract every platform's asset the
+        # same way.
+        run: |
+          $TAG = "${{ needs.prepare-release.outputs.tag_name }}"
+          tar -czf "dawn-windows-$TAG.tar.gz" dawn-windows
+
+      - name: Upload to GitHub release
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ needs.prepare-release.outputs.tag_name }}
+          files: dawn-windows-${{ needs.prepare-release.outputs.tag_name }}.tar.gz
           prerelease: true
